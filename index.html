@@ -1,0 +1,69 @@
+<html>
+    <head>
+        <title>
+            Multiple CC App
+        </title>
+        <style>
+            * { font-size: 60px; text-align:center; font-family: Cambria; }
+            body { background-color: linen; }
+        </style>
+        <script>
+            function convert(event)
+            {
+                event.preventDefault();
+                // declaration
+                let amt = document.getElementById("id_amt");
+                let src = document.getElementById("id_src");
+                let dest = document.getElementById("id_dest");
+                let msg = document.getElementById("id_msg");
+
+                // validation
+                if (amt.value === "")
+                {
+                    alert("amount is empty");
+                    msg.textContent = "";
+                    amt.focus();
+                    return;
+                }
+
+                // conversion
+                let url = "https://api.exchangerate-api.com/v4/latest/" + src.value;
+
+                fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    let RATE = data["rates"][dest.value];
+                    let a = parseFloat(amt.value);
+                    let r = RATE * a;
+                    msg.textContent = r.toFixed(2);
+                })
+                .catch(err => {
+                    msg.textContent = "issue " + err;
+                });
+            }
+        </script>
+    </head>
+    <body>
+        <h1> Multiple CC App </h1>
+        <form onsubmit="convert(event)">
+            <input type="number" step="0.01" id="id_amt" placeholder="Enter Amt" />
+            <br/><br/>
+            <label> Source </label>
+            <select id="id_src">
+                <option value="USD"> USD </option>
+                <option value="EUR"> EUR </option>
+                <option value="INR"> INR </option>
+                <option value="SGD"> SGD </option>
+            </select>
+            <label> Destination </label>
+            <select id="id_dest">
+                <option value="USD"> USD </option>
+                <option value="EUR"> EUR </option>
+                <option value="INR"> INR </option>
+                <option value="SGD"> SGD </option>
+            </select>
+            <input type="submit" value="Convert" />
+        </form>
+        <h2 id="id_msg"></h2>
+    </body>
+</html>
